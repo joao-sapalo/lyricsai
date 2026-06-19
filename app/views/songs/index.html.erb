@@ -1,0 +1,83 @@
+<div class="max-w-4xl mx-auto">
+  <div class="text-center mb-10">
+    <h1 class="text-3xl font-bold mb-2">Discover Songs</h1>
+    <p class="text-gray-400">Search for any song and get AI-powered lyrics analysis</p>
+  </div>
+
+  <%= form_tag songs_path, method: :get, class: "max-w-2xl mx-auto mb-10", data: { turbo_frame: "songs-list", controller: "search", action: "input->search#search" } do %>
+    <div class="relative">
+      <%= search_field_tag :query, params[:query], placeholder: "Search by song title, artist, or album...", class: "w-full bg-white/10 text-white text-base rounded-full px-6 py-3.5 pl-12 focus:outline-none focus:ring-2 focus:ring-[#1DB954] focus:bg-white/20 transition-all placeholder-gray-400" %>
+      <svg class="absolute left-4 top-3.5 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+      </svg>
+    </div>
+  <% end %>
+
+  <%= turbo_frame_tag "songs-list" do %>
+    <% if params[:query].present? && @songs.empty? %>
+      <div class="text-center py-16">
+        <svg class="w-16 h-16 text-gray-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <h3 class="text-xl font-semibold mb-2">No results found</h3>
+        <p class="text-gray-400">Try searching for a different song or artist</p>
+      </div>
+    <% elsif @songs.any? %>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+        <% @songs.each do |song| %>
+          <%= link_to song_path(song), class: "group bg-white/5 rounded-xl p-4 hover:bg-white/10 transition-all hover:scale-[1.02]" do %>
+            <div class="aspect-square rounded-lg overflow-hidden mb-3 relative">
+              <% if song.cover_url.present? %>
+                <img src="<%= song.cover_url %>" alt="<%= song.title %>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+              <% else %>
+                <div class="w-full h-full bg-white/10 flex items-center justify-center">
+                  <svg class="w-12 h-12 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+                  </svg>
+                </div>
+              <% end %>
+              <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <div class="w-12 h-12 rounded-full bg-[#1DB954] flex items-center justify-center">
+                  <svg class="w-6 h-6 text-black ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <h3 class="font-semibold text-sm truncate group-hover:text-[#1DB954] transition-colors"><%= song.title %></h3>
+            <p class="text-xs text-gray-400 truncate mt-1"><%= song.artist %></p>
+            <% if song.album.present? %>
+              <p class="text-xs text-gray-500 truncate mt-0.5"><%= song.album %></p>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+
+      <% if @songs.respond_to?(:total_pages) && @songs.total_pages > 1 %>
+        <div class="flex items-center justify-center gap-2 mt-10">
+          <% if @songs.prev_page %>
+            <%= link_to songs_path(query: params[:query], page: @songs.prev_page), class: "px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm transition-colors", data: { turbo_frame: "songs-list" } do %>
+              Previous
+            <% end %>
+          <% end %>
+          <% @songs.total_pages.times do |i| %>
+            <%= link_to songs_path(query: params[:query], page: i + 1), class: "px-3 py-2 rounded-lg text-sm transition-colors #{@songs.current_page == i + 1 ? 'bg-[#1DB954] text-black font-semibold' : 'bg-white/10 hover:bg-white/20'}", data: { turbo_frame: "songs-list" } %>
+          <% end %>
+          <% if @songs.next_page %>
+            <%= link_to songs_path(query: params[:query], page: @songs.next_page), class: "px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm transition-colors", data: { turbo_frame: "songs-list" } do %>
+              Next
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="text-center py-16">
+        <svg class="w-16 h-16 text-gray-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <h3 class="text-xl font-semibold mb-2">Start Exploring</h3>
+        <p class="text-gray-400">Search for a song above to see lyrics and AI analysis</p>
+      </div>
+    <% end %>
+  <% end %>
+</div>

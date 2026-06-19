@@ -1,0 +1,44 @@
+<div class="min-h-[80vh] flex items-center justify-center">
+  <div class="w-full max-w-md">
+    <div class="text-center mb-8">
+      <h1 class="text-3xl font-bold">Create Account</h1>
+      <p class="text-gray-400 mt-2">Join LyricsAI and unlock deeper music insights</p>
+    </div>
+
+    <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "space-y-5" }) do |f| %>
+      <%= render "devise/shared/error_messages", resource: resource %>
+
+      <div>
+        <%= f.label :name, class: "block text-sm font-medium text-gray-300 mb-2" %>
+        <%= f.text_field :name, autofocus: true, autocomplete: "name", class: "w-full bg-white/10 text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#1DB954] focus:bg-white/20 transition-all placeholder-gray-400", placeholder: "Your name" %>
+      </div>
+
+      <div>
+        <%= f.label :email, class: "block text-sm font-medium text-gray-300 mb-2" %>
+        <%= f.email_field :email, autocomplete: "email", class: "w-full bg-white/10 text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#1DB954] focus:bg-white/20 transition-all placeholder-gray-400", placeholder: "you@example.com" %>
+      </div>
+
+      <div>
+        <%= f.label :password, class: "block text-sm font-medium text-gray-300 mb-2" %>
+        <% if @minimum_password_length %>
+          <p class="text-xs text-gray-500 mb-2"><%= @minimum_password_length %> characters minimum</p>
+        <% end %>
+        <%= f.password_field :password, autocomplete: "new-password", class: "w-full bg-white/10 text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#1DB954] focus:bg-white/20 transition-all placeholder-gray-400", placeholder: "Create a password" %>
+      </div>
+
+      <div>
+        <%= f.label :password_confirmation, class: "block text-sm font-medium text-gray-300 mb-2" %>
+        <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "w-full bg-white/10 text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#1DB954] focus:bg-white/20 transition-all placeholder-gray-400", placeholder: "Confirm your password" %>
+      </div>
+
+      <%= f.submit "Sign up", class: "w-full bg-[#1DB954] hover:bg-[#1ed760] text-black font-semibold py-3 rounded-full transition-all cursor-pointer" %>
+    <% end %>
+
+    <div class="mt-6 text-center">
+      <p class="text-sm text-gray-400">
+        Already have an account?
+        <%= link_to "Log in", new_session_path(resource_name), class: "text-[#1DB954] hover:text-[#1ed760] font-medium transition-colors" %>
+      </p>
+    </div>
+  </div>
+</div>

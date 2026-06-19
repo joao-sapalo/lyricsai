@@ -1,0 +1,146 @@
+<div class="max-w-5xl mx-auto">
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="lg:col-span-1">
+      <div class="sticky top-24">
+        <div class="aspect-square rounded-2xl overflow-hidden bg-white/10 shadow-2xl">
+          <% if @song.cover_url.present? %>
+            <img src="<%= @song.cover_url %>" alt="<%= @song.title %>" class="w-full h-full object-cover">
+          <% else %>
+            <div class="w-full h-full flex items-center justify-center">
+              <svg class="w-24 h-24 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+              </svg>
+            </div>
+          <% end %>
+        </div>
+
+        <div class="mt-6 text-center">
+          <h1 class="text-2xl font-bold"><%= @song.title %></h1>
+          <p class="text-gray-400 mt-1"><%= @song.artist %></p>
+          <% if @song.album.present? %>
+            <p class="text-sm text-gray-500"><%= @song.album %></p>
+          <% end %>
+          <% if @song.release_year.present? %>
+            <p class="text-xs text-gray-500 mt-2"><%= @song.release_year %></p>
+          <% end %>
+          <% if @song.duration.present? %>
+            <p class="text-xs text-gray-500"><%= (@song.duration / 60).to_i %>:<%= format('%02d', @song.duration % 60) %></p>
+          <% end %>
+        </div>
+
+        <div class="flex flex-col gap-3 mt-8">
+          <button class="w-full bg-[#1DB954] hover:bg-[#1ed760] text-black font-semibold py-3 rounded-full transition-all hover:scale-105 flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+            Play on Spotify
+          </button>
+
+          <% if user_signed_in? %>
+            <% if current_user.favorites.exists?(song: @song) %>
+              <%= button_to song_unfavorite_path(@song), method: :delete, class: "w-full border border-red-500/30 hover:border-red-500 text-red-400 hover:text-red-300 py-3 rounded-full transition-all flex items-center justify-center gap-2" do %>
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                Remove from Favorites
+              <% end %>
+            <% else %>
+              <%= button_to song_favorite_path(@song), method: :post, class: "w-full border border-white/20 hover:border-[#1DB954] text-white hover:text-[#1DB954] py-3 rounded-full transition-all flex items-center justify-center gap-2" do %>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                </svg>
+                Add to Favorites
+              <% end %>
+            <% end %>
+
+            <% if current_user.playlists.any? %>
+              <%= form_tag add_song_playlist_path(@playlist || current_user.playlists.first), method: :post, class: "w-full" do |f| %>
+                <%# placeholder - real implementation uses separate dropdown %>
+              <% end %>
+              <details class="group">
+                <summary class="w-full border border-white/20 hover:border-white/40 text-white py-3 rounded-full transition-all flex items-center justify-center gap-2 cursor-pointer list-none">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                  </svg>
+                  Add to Playlist
+                </summary>
+                <div class="mt-2 bg-white/10 rounded-xl p-2 space-y-1">
+                  <% current_user.playlists.each do |playlist| %>
+                    <%= button_to add_song_playlist_path(playlist), params: { song_id: @song.id }, method: :post, class: "w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-white/10 transition-colors #{playlist.songs.include?(@song) ? 'text-[#1DB954]' : 'text-gray-300 hover:text-white'}" do %>
+                      <div class="flex items-center justify-between">
+                        <span><%= playlist.name %></span>
+                        <% if playlist.songs.include?(@song) %>
+                          <svg class="w-4 h-4 text-[#1DB954]" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                          </svg>
+                        <% end %>
+                      </div>
+                    <% end %>
+                  <% end %>
+                </div>
+              </details>
+            <% else %>
+              <%= link_to new_playlist_path, class: "w-full border border-white/20 hover:border-white/40 text-white py-3 rounded-full transition-all flex items-center justify-center gap-2" do %>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Create Playlist
+              <% end %>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-2 space-y-8">
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-bold">Lyrics</h2>
+          <% available_languages = @song.lyrics.pluck(:language).uniq %>
+          <% if available_languages.many? %>
+            <div class="flex items-center gap-2">
+              <% available_languages.each do |lang| %>
+                <%= link_to song_path(@song, lang: lang), class: "px-3 py-1 rounded-full text-xs font-medium transition-colors #{params[:lang] == lang || (params[:lang].nil? && lang == 'en') ? 'bg-[#1DB954] text-black' : 'bg-white/10 text-gray-300 hover:bg-white/20'}" do %>
+                  <%= lang.upcase %>
+                <% end %>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+        <%= turbo_frame_tag "song-lyrics", src: lyrics_song_path(@song, lang: params[:lang]), loading: :lazy do %>
+          <div class="bg-white/5 rounded-xl p-6">
+            <div class="animate-pulse space-y-3">
+              <div class="h-4 bg-white/10 rounded w-3/4"></div>
+              <div class="h-4 bg-white/10 rounded w-1/2"></div>
+              <div class="h-4 bg-white/10 rounded w-2/3"></div>
+              <div class="h-4 bg-white/10 rounded w-3/4"></div>
+              <div class="h-4 bg-white/10 rounded w-1/3"></div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <% if @explanation.present? %>
+        <div>
+          <h2 class="text-xl font-bold mb-4">AI Analysis</h2>
+          <div class="space-y-3">
+            <% { summary: "Summary", themes: "Themes", interpretation: "Interpretation", cultural_context: "Cultural Context", emotions: "Emotions" }.each do |key, label| %>
+              <% next unless @explanation[key].present? %>
+              <details class="group bg-white/5 rounded-xl overflow-hidden">
+                <summary class="flex items-center justify-between px-6 py-4 cursor-pointer list-none hover:bg-white/[0.02] transition-colors">
+                  <span class="font-semibold"><%= label %></span>
+                  <svg class="w-5 h-5 text-gray-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                  </svg>
+                </summary>
+                <div class="px-6 pb-4">
+                  <p class="text-gray-300 leading-relaxed whitespace-pre-wrap"><%= @explanation[key] %></p>
+                </div>
+              </details>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

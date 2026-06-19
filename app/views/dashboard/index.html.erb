@@ -1,0 +1,161 @@
+<h1 class="text-3xl font-bold mb-8">Your Dashboard</h1>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+  <div class="bg-white/5 rounded-xl p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold">Recent Searches</h2>
+      <%= link_to songs_path, class: "text-sm text-[#1DB954] hover:text-[#1ed760] transition-colors" do %>
+        View all
+      <% end %>
+    </div>
+    <%= turbo_frame_tag "recent-searches" do %>
+      <% if @search_histories.any? %>
+        <div class="space-y-3">
+          <% @search_histories.each do |history| %>
+            <%= link_to song_path(history.song), class: "flex items-center gap-3 group" do %>
+              <div class="w-10 h-10 rounded bg-white/10 flex-shrink-0 overflow-hidden">
+                <% if history.song.cover_url.present? %>
+                  <img src="<%= history.song.cover_url %>" alt="" class="w-full h-full object-cover">
+                <% end %>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-medium truncate group-hover:text-[#1DB954] transition-colors"><%= history.song.title %></p>
+                <p class="text-xs text-gray-400 truncate"><%= history.song.artist %></p>
+              </div>
+              <span class="text-xs text-gray-500"><%= time_ago_in_words(history.searched_at) %> ago</span>
+            <% end %>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-sm text-gray-400">No searches yet. Start exploring songs!</p>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="bg-white/5 rounded-xl p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold">Favorites</h2>
+      <%= link_to favorites_path, class: "text-sm text-[#1DB954] hover:text-[#1ed760] transition-colors" do %>
+        View all
+      <% end %>
+    </div>
+    <%= turbo_frame_tag "dashboard-favorites" do %>
+      <% if @favorites.any? %>
+        <div class="grid grid-cols-3 gap-2">
+          <% @favorites.each do |favorite| %>
+            <%= link_to song_path(favorite.song), class: "group" do %>
+              <div class="aspect-square rounded-lg overflow-hidden bg-white/10">
+                <% if favorite.song.cover_url.present? %>
+                  <img src="<%= favorite.song.cover_url %>" alt="<%= favorite.song.title %>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                <% else %>
+                  <div class="w-full h-full flex items-center justify-center">
+                    <svg class="w-6 h-6 text-gray-500" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                  </div>
+                <% end %>
+              </div>
+              <p class="text-xs truncate mt-1 group-hover:text-[#1DB954] transition-colors"><%= favorite.song.title %></p>
+            <% end %>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-sm text-gray-400">No favorites yet. Heart a song to save it!</p>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="bg-white/5 rounded-xl p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold">Playlists</h2>
+      <%= link_to playlists_path, class: "text-sm text-[#1DB954] hover:text-[#1ed760] transition-colors" do %>
+        View all
+      <% end %>
+    </div>
+    <%= turbo_frame_tag "dashboard-playlists" do %>
+      <% if @playlists.any? %>
+        <div class="space-y-3">
+          <% @playlists.each do |playlist| %>
+            <%= link_to playlist_path(playlist), class: "flex items-center gap-3 group" do %>
+              <div class="w-10 h-10 rounded bg-[#1DB954]/20 flex items-center justify-center flex-shrink-0">
+                <svg class="w-5 h-5 text-[#1DB954]" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55C7.79 13 6 14.79 6 17s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                </svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-medium truncate group-hover:text-[#1DB954] transition-colors"><%= playlist.name %></p>
+                <p class="text-xs text-gray-400"><%= pluralize(playlist.songs.count, "song") %></p>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-sm text-gray-400">No playlists yet. Create your first one!</p>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="bg-white/5 rounded-xl p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold">Recommended for You</h2>
+      <%= link_to songs_path, class: "text-sm text-[#1DB954] hover:text-[#1ed760] transition-colors" do %>
+        View all
+      <% end %>
+    </div>
+    <%= turbo_frame_tag "dashboard-recommendations" do %>
+      <% if @recommendations.any? %>
+        <div class="space-y-3">
+          <% @recommendations.each do |rec| %>
+            <% song = rec.respond_to?(:song) ? rec.song : rec %>
+            <%= link_to song_path(song), class: "flex items-center gap-3 group" do %>
+              <div class="w-10 h-10 rounded bg-white/10 flex-shrink-0 overflow-hidden">
+                <% if song.cover_url.present? %>
+                  <img src="<%= song.cover_url %>" alt="" class="w-full h-full object-cover">
+                <% end %>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-medium truncate group-hover:text-[#1DB954] transition-colors"><%= song.title %></p>
+                <p class="text-xs text-gray-400 truncate"><%= song.artist %></p>
+              </div>
+              <% if rec.respond_to?(:score) && rec.score.present? %>
+                <span class="text-xs text-[#1DB954]"><%= (rec.score * 100).round %>%</span>
+              <% end %>
+            <% end %>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-sm text-gray-400">No recommendations yet. Search and favorite songs to get personalized picks!</p>
+      <% end %>
+    <% end %>
+  </div>
+</div>
+
+<section>
+  <div class="flex items-center justify-between mb-6">
+    <h2 class="text-2xl font-bold">Popular Songs</h2>
+    <%= link_to songs_path, class: "text-sm text-[#1DB954] hover:text-[#1ed760] transition-colors" do %>
+      View all
+    <% end %>
+  </div>
+  <%= turbo_frame_tag "popular-songs" do %>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+      <% @popular_songs.each do |song| %>
+        <%= link_to song_path(song), class: "group bg-white/5 rounded-xl p-4 hover:bg-white/10 transition-all hover:scale-[1.02]" do %>
+          <div class="aspect-square rounded-lg overflow-hidden mb-3">
+            <% if song.cover_url.present? %>
+              <img src="<%= song.cover_url %>" alt="<%= song.title %>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+            <% else %>
+              <div class="w-full h-full bg-white/10 flex items-center justify-center">
+                <svg class="w-12 h-12 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+                </svg>
+              </div>
+            <% end %>
+          </div>
+          <h3 class="font-semibold text-sm truncate group-hover:text-[#1DB954] transition-colors"><%= song.title %></h3>
+          <p class="text-xs text-gray-400 truncate mt-1"><%= song.artist %></p>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

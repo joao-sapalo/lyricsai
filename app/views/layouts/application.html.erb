@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "LyricsAI" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="LyricsAI">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+    <link rel="icon" href="/icon.png" type="image/png">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="bg-[#121212] text-white min-h-screen">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-[#121212]/95 backdrop-blur-lg border-b border-white/10 z-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+          <div class="flex items-center gap-8">
+            <%= link_to root_path, class: "flex items-center gap-2" do %>
+              <span class="text-2xl font-bold text-[#1DB954]">LyricsAI</span>
+            <% end %>
+
+            <div class="hidden md:flex items-center gap-6">
+              <%= link_to "Home", root_path, class: "text-sm text-gray-300 hover:text-white transition-colors" %>
+              <% if user_signed_in? %>
+                <%= link_to "Dashboard", dashboard_path, class: "text-sm text-gray-300 hover:text-white transition-colors" %>
+                <%= link_to "Playlists", playlists_path, class: "text-sm text-gray-300 hover:text-white transition-colors" %>
+              <% end %>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <!-- Search Form -->
+            <%= form_tag songs_path, method: :get, class: "hidden md:flex items-center", data: { turbo_frame: "songs-list", controller: "search", action: "input->search#search" } do %>
+              <div class="relative">
+                <%= search_field_tag :query, params[:query], placeholder: "Search songs...", class: "w-64 bg-white/10 text-white text-sm rounded-full px-4 py-2 pl-10 focus:outline-none focus:ring-2 focus:ring-[#1DB954] focus:bg-white/20 transition-all placeholder-gray-400" %>
+                <svg class="absolute left-3 top-2.5 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+              </div>
+            <% end %>
+
+            <!-- User Menu -->
+            <% if user_signed_in? %>
+              <div class="flex items-center gap-3">
+                <%= link_to favorites_path, class: "text-gray-300 hover:text-white transition-colors" do %>
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                  </svg>
+                <% end %>
+                <%= link_to "Profile", edit_user_registration_path, class: "text-sm text-gray-300 hover:text-white transition-colors" %>
+                <%= button_to "Logout", destroy_user_session_path, method: :delete, class: "text-sm bg-white/10 hover:bg-white/20 px-4 py-2 rounded-full transition-colors" %>
+              </div>
+            <% else %>
+              <%= link_to "Login", new_user_session_path, class: "text-sm text-gray-300 hover:text-white transition-colors" %>
+              <%= link_to "Sign up", new_user_registration_path, class: "text-sm bg-[#1DB954] hover:bg-[#1ed760] text-black font-semibold px-4 py-2 rounded-full transition-colors" %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <% if notice %>
+      <div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[#1DB954] text-black px-6 py-3 rounded-lg shadow-lg text-sm font-medium" data-controller="flash">
+        <%= notice %>
+      </div>
+    <% end %>
+    <% if alert %>
+      <div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg text-sm font-medium" data-controller="flash">
+        <%= alert %>
+      </div>
+    <% end %>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16">
+      <%= yield %>
+    </main>
+  </body>
+</html>

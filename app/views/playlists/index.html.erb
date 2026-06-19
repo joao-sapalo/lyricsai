@@ -1,0 +1,46 @@
+<div class="max-w-5xl mx-auto">
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <h1 class="text-3xl font-bold">Your Playlists</h1>
+      <p class="text-gray-400 mt-1"><%= pluralize(@playlists.count, "playlist") %></p>
+    </div>
+    <%= link_to new_playlist_path, class: "bg-[#1DB954] hover:bg-[#1ed760] text-black font-semibold px-6 py-2.5 rounded-full transition-all flex items-center gap-2" do %>
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+      </svg>
+      New Playlist
+    <% end %>
+  </div>
+
+  <% if @playlists.any? %>
+    <%= turbo_frame_tag "playlists-grid" do %>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <% @playlists.each do |playlist| %>
+          <%= link_to playlist_path(playlist), class: "group bg-white/5 rounded-xl p-6 hover:bg-white/10 transition-all hover:scale-[1.02]" do %>
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#1DB954]/30 to-[#1DB954]/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+              <svg class="w-8 h-8 text-[#1DB954]" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55C7.79 13 6 14.79 6 17s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+              </svg>
+            </div>
+            <h3 class="font-bold text-lg truncate group-hover:text-[#1DB954] transition-colors"><%= playlist.name %></h3>
+            <% if playlist.description.present? %>
+              <p class="text-sm text-gray-400 mt-1 line-clamp-2"><%= playlist.description %></p>
+            <% end %>
+            <p class="text-xs text-gray-500 mt-3"><%= pluralize(playlist.songs.count, "song") %></p>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="text-center py-20">
+      <svg class="w-20 h-20 text-gray-600 mx-auto mb-4" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55C7.79 13 6 14.79 6 17s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+      </svg>
+      <h2 class="text-2xl font-bold mb-2">No playlists yet</h2>
+      <p class="text-gray-400 mb-6">Create a playlist to organize your favorite songs</p>
+      <%= link_to new_playlist_path, class: "inline-block bg-[#1DB954] hover:bg-[#1ed760] text-black font-semibold px-6 py-3 rounded-full transition-all" do %>
+        Create Your First Playlist
+      <% end %>
+    </div>
+  <% end %>
+</div>
